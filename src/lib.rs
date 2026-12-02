@@ -18,6 +18,7 @@
 //!
 //! * Type-safe client for OpenFGA (gRPC) build on `tonic`
 //! * (JSON) Serialization and deserialization for Authorization Models in addition to protobuf Messages
+//! * The messages and their JSON encoding are also available without the client in [openfga-client-types](https://crates.io/crates/openfga-client-types), which is `no_std` and builds for `wasm32-unknown-unknown`
 //! * Uses `vendored-protox` for well-known types - no `protoc`, `CMake` or C/C++ compiler needed. Rust files are pre-generated.
 //! * Optional Authorization Model management with Migration hooks. Ideal for stateless deployments. State is managed exclusively in OpenFGA. This enables fully automated model management by your Application without re-writing of Authorization Models on startup.
 //! * Optional Authentication (Bearer, Client Credentials, or any `middle::Authorizer`) via the [Middle Crate](https://crates.io/crates/middle). (Feature: `auth-middle`)
@@ -207,10 +208,10 @@
 
 #[cfg(feature = "auth-middle")]
 pub use middle;
+pub use openfga_client_types;
 pub use prost_types;
 pub use prost_wkt_types;
 pub use tonic;
-pub mod display;
 pub mod error;
 pub mod migration;
 pub use url;
@@ -219,11 +220,12 @@ mod client_ext;
 mod conversions;
 mod model_client;
 
+#[expect(
+    clippy::missing_errors_doc,
+    reason = "tonic-prost-build writes this code"
+)]
 mod generated {
-    #![allow(clippy::all)]
-    #![allow(clippy::pedantic)]
-
-    include!("gen/openfga/v1/openfga.v1.rs");
+    include!("gen/openfga.v1.tonic.rs");
 }
 
 pub mod client {
@@ -232,70 +234,16 @@ pub mod client {
     //! * [`OpenFgaServiceClient`] is the generated client that allows full control over all parameters.
     //! * [`OpenFgaClient`] is a wrapper around the generated client, that provides a more convenient interface and adds `store_id`, `authorization_model_id` and `consistency` to all requests.
     //!
+    //! The messages are those of [`openfga_client_types`], re-exported here.
     pub use open_fga_service_client::OpenFgaServiceClient;
+    pub use openfga_client_types::*;
 
     #[cfg(feature = "auth-middle")]
     pub use super::client_ext::{BasicAuthInterceptor, BasicAuthLayer, BasicOpenFgaServiceClient};
     #[cfg(feature = "auth-middle")]
     pub use super::model_client::BasicOpenFgaClient;
     pub use super::{
-        generated::*,
+        generated::open_fga_service_client,
         model_client::{ConflictBehavior, OpenFgaClient, WriteOptions},
     };
-}
-
-#[cfg(test)]
-mod test_json_serde {
-    use super::client::*;
-
-    fn test_authorization_model_serde(schema: &str) {
-        let schema_json: serde_json::Value = schema.parse().unwrap();
-        let schema: AuthorizationModel = serde_json::from_value(schema_json.clone()).unwrap();
-        let value = serde_json::to_value(&schema).unwrap();
-        assert_eq!(schema_json, value);
-    }
-    #[test]
-    fn test_serde_custom_roles() {
-        test_authorization_model_serde(include_str!(
-            "../tests/sample-store/custom-roles/schema.json"
-        ));
-    }
-
-    #[test]
-    fn test_serde_entitlements() {
-        test_authorization_model_serde(include_str!(
-            "../tests/sample-store/entitlements/schema.json"
-        ));
-    }
-
-    #[test]
-    fn test_serde_expenses() {
-        test_authorization_model_serde(include_str!("../tests/sample-store/expenses/schema.json"));
-    }
-
-    // gdrive, github, iot, issue-tracker, modular, slack
-    #[test]
-    fn test_serde_gdrive() {
-        test_authorization_model_serde(include_str!("../tests/sample-store/gdrive/schema.json"));
-    }
-
-    #[test]
-    fn test_serde_github() {
-        test_authorization_model_serde(include_str!("../tests/sample-store/github/schema.json"));
-    }
-
-    #[test]
-    fn test_serde_iot() {
-        test_authorization_model_serde(include_str!("../tests/sample-store/iot/schema.json"));
-    }
-
-    #[test]
-    fn test_serde_modular() {
-        test_authorization_model_serde(include_str!("../tests/sample-store/modular/schema.json"));
-    }
-
-    #[test]
-    fn test_serde_slack() {
-        test_authorization_model_serde(include_str!("../tests/sample-store/slack/schema.json"));
-    }
 }

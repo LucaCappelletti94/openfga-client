@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use tonic::codegen::StdError;
 
-use crate::generated::ReadRequestTupleKey;
+use crate::client::ReadRequestTupleKey;
 
 pub type Result<T> = std::result::Result<T, Error>;
 

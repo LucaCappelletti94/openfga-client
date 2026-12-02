@@ -15,20 +15,26 @@ test: doc-test
 doc-test:
 	cargo test --no-fail-fast --doc --all-features --workspace
 
-# Update the generated rust code from the protobuf files
-update: 
-    buf generate https://github.com/openfga/api#format=git
+# Update the protos from openfga/api and regenerate the rust code from them
+update:
+    rm -rf codegen/proto
+    buf export https://github.com/openfga/api.git#format=git --path openfga/v1 --output codegen/proto
+    cargo run -p codegen
+
+# Fail if the generated rust code differs from what the protos in codegen/proto produce
+check-codegen:
+    cargo run -p codegen -- --check
 
 # Update test-sample-stores
 update-tests:
     git clone git@github.com:openfga/sample-stores.git tmp/sample-stores
-    find tmp/sample-stores/stores -type f \( -name "*.mod" -o -name "*.fga" \) -exec sh -c 'for file; do store_name=$(basename $(dirname $file)); mkdir -p tests/sample-store/$store_name; cp $file tests/sample-store/$store_name/; done' sh {} +
+    find tmp/sample-stores/stores -type f \( -name "*.mod" -o -name "*.fga" \) -exec sh -c 'for file; do store_name=$(basename $(dirname $file)); mkdir -p openfga-client-types/tests/sample-store/$store_name; cp $file openfga-client-types/tests/sample-store/$store_name/; done' sh {} +
     rm -rf tmp/sample-stores
-    mv tests/sample-store/issue-tracker tests/sample-store/modular/issue-tracker
+    mv openfga-client-types/tests/sample-store/issue-tracker openfga-client-types/tests/sample-store/modular/issue-tracker
 
 tests-to-json:
-    find tests/sample-store -type f -name "*.mod" -exec sh -c 'for file; do store_name=$(basename $(dirname $file)); mkdir -p tests/sample-store/$store_name; fga model transform --file $file > tests/sample-store/$store_name/schema.json; done' sh {} +
-    find tests/sample-store -type f -name "model.fga" -exec sh -c 'for file; do store_name=$(basename $(dirname $file)); mkdir -p tests/sample-store/$store_name; fga model transform --file $file > tests/sample-store/$store_name/schema.json; done' sh {} +
+    find openfga-client-types/tests/sample-store -type f -name "*.mod" -exec sh -c 'for file; do store_name=$(basename $(dirname $file)); mkdir -p openfga-client-types/tests/sample-store/$store_name; fga model transform --file $file > openfga-client-types/tests/sample-store/$store_name/schema.json; done' sh {} +
+    find openfga-client-types/tests/sample-store -type f -name "model.fga" -exec sh -c 'for file; do store_name=$(basename $(dirname $file)); mkdir -p openfga-client-types/tests/sample-store/$store_name; fga model transform --file $file > openfga-client-types/tests/sample-store/$store_name/schema.json; done' sh {} +
 
 update-model-manager-json:
     fga model transform --file tests/model-manager/v1.0/model.fga > tests/model-manager/v1.0/schema.json

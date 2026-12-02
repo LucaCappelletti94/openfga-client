@@ -1,0 +1,19 @@
+[package]
+name = "openfga-client-types"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+description = "The OpenFGA `openfga.v1` protobuf messages with OpenFGA's JSON encoding, for no_std + alloc."
+repository = "https://github.com/vakamo-labs/openfga-client.git"
+authors = ["Christian Thiel"]
+rust-version = "1.88.0"
+keywords = ["openfga", "authorization", "protobuf", "no-std"]
+categories = ["authentication", "encoding", "no-std"]
+
+[dependencies]
+prost = { version = "0.14", default-features = false, features = ["derive"] }
+prost-wkt-types = { workspace = true }
+serde = { version = "1.0", default-features = false, features = ["alloc"] }
+
+[dev-dependencies]
+serde_json = "1.0"

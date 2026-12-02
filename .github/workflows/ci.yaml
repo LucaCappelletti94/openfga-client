@@ -38,6 +38,8 @@ jobs:
       - test
       - test-min
       - build-windows
+      - no-std
+      - codegen
     steps:
       - run: exit 0
 
@@ -148,3 +150,33 @@ jobs:
         env:
           RUSTFLAGS: ${{ env.RUSTFLAGS }}
           RUST_BACKTRACE: ${{ env.RUST_BACKTRACE }}
+
+  no-std:
+    name: no-std
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Rust ${{ env.rust_stable }}
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ env.rust_stable }}
+          targets: wasm32-unknown-unknown, thumbv7em-none-eabi
+      - uses: Swatinem/rust-cache@v2
+      - name: "cargo check wasm32-unknown-unknown"
+        run: cargo check -p openfga-client-types --target wasm32-unknown-unknown
+      - name: "cargo check thumbv7em-none-eabi"
+        run: cargo check -p openfga-client-types --target thumbv7em-none-eabi
+
+  codegen:
+    name: codegen
+    runs-on: ubuntu-latest
+    steps:
+      - run: sudo snap install --edge --classic just
+      - uses: actions/checkout@v7
+      - name: Install Rust ${{ env.rust_stable }}
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ env.rust_stable }}
+      - uses: Swatinem/rust-cache@v2
+      - name: "just check-codegen"
+        run: just check-codegen

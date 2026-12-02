@@ -9,12 +9,11 @@ use tonic::{
 };
 
 use crate::{
-    client::{OpenFgaClient, OpenFgaServiceClient},
-    error::{Error, Result},
-    generated::{
-        ConsistencyPreference, CreateStoreRequest, ListStoresRequest, ReadRequest,
-        ReadRequestTupleKey, Store, Tuple,
+    client::{
+        ConsistencyPreference, CreateStoreRequest, ListStoresRequest, OpenFgaClient,
+        OpenFgaServiceClient, ReadRequest, ReadRequestTupleKey, Store, Tuple,
     },
+    error::{Error, Result},
 };
 
 #[cfg(feature = "auth-middle")]
@@ -445,12 +444,9 @@ pub(crate) mod test {
         use std::collections::{HashMap, HashSet};
 
         use super::super::*;
-        use crate::{
-            client::{
-                TupleKey, WriteAuthorizationModelRequest, WriteAuthorizationModelResponse,
-                WriteRequest, WriteRequestWrites,
-            },
-            generated::AuthorizationModel,
+        use crate::client::{
+            AuthorizationModel, TupleKey, WriteAuthorizationModelRequest,
+            WriteAuthorizationModelResponse, WriteRequest, WriteRequestWrites,
         };
 
         fn get_basic_client() -> BasicOpenFgaServiceClient {
@@ -473,7 +469,8 @@ pub(crate) mod test {
             client: &mut BasicOpenFgaServiceClient,
             store: &Store,
         ) -> WriteAuthorizationModelResponse {
-            let schema = include_str!("../tests/sample-store/entitlements/schema.json");
+            let schema =
+                include_str!("../openfga-client-types/tests/sample-store/entitlements/schema.json");
             let model: AuthorizationModel =
                 serde_json::from_str(schema).expect("Schema can be deserialized");
             let auth_model = client

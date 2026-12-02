@@ -782,6 +782,7 @@ mod tests {
         use super::super::*;
         use crate::{
             client::{AuthorizationModel, Store},
+            conversions::write_authorization_model_request,
             migration::test::openfga::service_client_with_store,
         };
 
@@ -790,12 +791,15 @@ mod tests {
             store: &Store,
         ) -> String {
             let model: AuthorizationModel = serde_json::from_str(include_str!(
-                "../tests/sample-store/custom-roles/schema.json"
+                "../openfga-client-types/tests/sample-store/custom-roles/schema.json"
             ))
             .unwrap();
             client
                 .clone()
-                .write_authorization_model(model.into_write_request(store.id.clone()))
+                .write_authorization_model(write_authorization_model_request(
+                    model,
+                    store.id.clone(),
+                ))
                 .await
                 .unwrap()
                 .into_inner()

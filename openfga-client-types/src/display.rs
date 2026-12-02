@@ -1,7 +1,9 @@
-use crate::client::{ReadRequestTupleKey, RelationshipCondition, TupleKey};
+use core::fmt;
 
-impl std::fmt::Display for TupleKey {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+use crate::{ReadRequestTupleKey, RelationshipCondition, TupleKey};
+
+impl fmt::Display for TupleKey {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         if let Some(condition) = &self.condition {
             write!(
                 f,
@@ -14,14 +16,14 @@ impl std::fmt::Display for TupleKey {
     }
 }
 
-impl std::fmt::Display for RelationshipCondition {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl fmt::Display for RelationshipCondition {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "{}", self.name)
     }
 }
 
-impl std::fmt::Display for ReadRequestTupleKey {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl fmt::Display for ReadRequestTupleKey {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "({}, {}, {})", self.user, self.relation, self.object)
     }
 }

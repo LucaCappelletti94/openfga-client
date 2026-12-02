@@ -12,3 +12,7 @@ release_always = true
 name = "openfga-client"
 # Always check semver before publishing this package.
 semver_check = true
+
+[[package]]
+name = "openfga-client-types"
+semver_check = true

@@ -15,6 +15,7 @@ use crate::{
         AuthorizationModel, ConsistencyPreference, OpenFgaServiceClient, ReadRequestTupleKey,
         Store, Tuple, TupleKey, WriteAuthorizationModelResponse, WriteRequest, WriteRequestWrites,
     },
+    conversions::write_authorization_model_request,
     error::{Error, Result},
 };
 
@@ -263,11 +264,10 @@ where
             }
 
             // Write Model
-            let request = migration
-                .model
-                .model()
-                .clone()
-                .into_write_request(store.id.clone());
+            let request = write_authorization_model_request(
+                migration.model.model().clone(),
+                store.id.clone(),
+            );
             let written_model = client
                 .write_authorization_model(request)
                 .await
@@ -794,7 +794,10 @@ pub(crate) mod test {
                 serde_json::from_str(include_str!("../tests/model-manager/v1.0/schema.json"))
                     .unwrap();
             client
-                .write_authorization_model(model.into_write_request(store.id.clone()))
+                .write_authorization_model(write_authorization_model_request(
+                    model,
+                    store.id.clone(),
+                ))
                 .await
                 .unwrap();
 

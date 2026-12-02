@@ -1,0 +1,17 @@
+[package]
+name = "codegen"
+version = "0.0.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+rust-version = "1.88.0"
+
+[dependencies]
+anyhow = "1"
+pbjson-build = { git = "https://github.com/LucaCappelletti94/pbjson", rev = "d489b9731af2fbee9b881dfa8dcd507dc8339788", version = "0.9.0" }
+prost = "0.14"
+prost-build = "0.14"
+prost-reflect = "0.16"
+prost-types = "0.14"
+protox = "0.10"
+tonic-prost-build = "0.14"
